@@ -37,6 +37,10 @@
   .kv span:first-child{color:var(--sub); font-size:.85rem; white-space:nowrap}
   .kv span:last-child{text-align:right; font-weight:600}
   .moon{color:var(--accent); font-size:.95rem}
+  /* ★2026-11-28 長い説明文は左ぞろえ・ふつうの太さで（ラベルの下に置く） */
+  .kv.text{display:block}
+  .kv.text span:first-child{display:block; margin-bottom:4px}
+  .kv.text span:last-child{display:block; text-align:left; font-weight:400; font-size:.92rem}
   h2{font-size:1rem; margin:28px 0 10px; padding-left:10px; border-left:3px solid var(--gold); font-weight:600}
   table{width:100%; border-collapse:collapse; font-size:.85rem}
   th,td{padding:7px 6px; border-bottom:1px solid var(--line); text-align:left}
@@ -89,14 +93,25 @@
       <div class="kv"><span>直前の新月</span><span id="r-nm"></span></div>
       <div class="kv"><span>ルネーションナンバー</span><span class="big" id="r-num"></span></div>
       <div class="kv"><span>生まれたときの季節</span><span id="r-birth"></span></div>
+      <!-- ★2026-11-28 Hiromi「今の季節だけなので、もっと知りたいと思うのでは」＝b 生まれたときの季節を足す。⚠️季節の「意味」はひろみさんの言葉が入るまで書かない -->
+      <div class="kv"><span></span><span class="moon" id="r-birthmoon"></span></div>
+      <div class="kv"><span>この季節に戻るのは</span><span id="r-return"></span></div>
     </div>
 
     <h2>いま、どの季節にいますか</h2>
     <div class="card">
       <div class="kv"><span>いまの季節</span><span class="big" id="r-now"></span></div>
       <div class="kv"><span></span><span class="moon" id="r-moon"></span></div>
-      <div class="kv"><span>この季節は</span><span id="r-doing"></span></div>
+      <div class="kv text"><span>この季節は</span><span id="r-doing"></span></div>
       <div class="kv"><span>次の季節に移るのは</span><span id="r-next"></span></div>
+    </div>
+
+    <!-- ★2026-11-28 a 次の季節を足す（説明文は PHASES の確定稿＝9/2記事とそろえたもの） -->
+    <h2>次の季節</h2>
+    <div class="card">
+      <div class="kv"><span>次の季節</span><span class="big" id="r-nextname"></span></div>
+      <div class="kv"><span></span><span class="moon" id="r-nextmoon"></span></div>
+      <div class="kv text"><span>この季節は</span><span id="r-nextdoing"></span></div>
     </div>
 
     <h2>これまでと、これから</h2>
@@ -207,6 +222,22 @@ $('go').addEventListener('click', () => {
   let k = 1;
   while (phaseOf((r.num + age + k) % 30).name === nowPh.name) k++;
   $('r-next').textContent = `${k}年後（${y + age + k}年ごろ）`;
+
+  // ★次の季節（a）
+  const nextPh = phaseOf((r.num + age + k) % 30);
+  $('r-nextname').textContent = nextPh.name;
+  $('r-nextmoon').textContent = nextPh.moon;
+  $('r-nextdoing').textContent = nextPh.doing;
+
+  // ★生まれたときの季節（b）＝月の形と、次にこの季節に入る年齢
+  $('r-birthmoon').textContent = birthPh.moon;
+  if (nowPh.name === birthPh.name) {
+    $('r-return').textContent = 'いま、同じ季節にいます';
+  } else {
+    let b = age + 1;
+    while (!(phaseOf((r.num + b) % 30).name === birthPh.name && phaseOf((r.num + b - 1) % 30).name !== birthPh.name)) b++;
+    $('r-return').textContent = `${b}歳（${y + b}年ごろ）`;
+  }
 
   // 一覧（0歳〜89歳を季節のまとまりで）
   const tb = $('r-table'); tb.innerHTML = '';
