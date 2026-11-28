@@ -54,6 +54,14 @@
   .lineblock p{margin:0 0 8px}
   .lineblock a{color:#8c9b86; font-weight:600}
   .lineblock .sig{color:var(--sub); font-size:.78rem; margin-top:10px}
+  /* ★2026-11-28 動く図（30年のひとめぐり） */
+  .anim svg{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
+  .anim svg text{font-family:inherit}
+  .ctrl{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .ctrl button{width:auto;margin:0;padding:9px 14px;font-size:.92rem;border-radius:22px;white-space:nowrap;letter-spacing:.02em}
+  .ctrl button.sub{background:#fff;color:#4A3F35;border:1px solid var(--line)}
+  .ctrl input{flex:1 1 60px;min-width:40px;padding:0;border:0;background:transparent;accent-color:var(--accent)}
+  .ctrl span{font-size:.85rem;color:var(--sub);min-width:3.2em;text-align:right}
   .hidden{display:none}
   @media (prefers-color-scheme:dark){
     :root{--bg:#211d19; --ink:#ece4d8; --sub:#a2968a; --line:#3d362e; --card:#2a251f; --accent:#d9a077}
@@ -114,6 +122,18 @@
       <div class="kv text"><span>この季節は</span><span id="r-nextdoing"></span></div>
     </div>
 
+    <!-- ★2026-11-28 ひろみさん「無料ツールに動く図を。わかりやすいから」「文章はコンパクトに、キーワードだけ」 -->
+    <h2>30年のひとめぐりを、動かしてみる</h2>
+    <div class="card anim">
+      <svg id="lv" viewBox="0 0 600 720" role="img" aria-label="人生の季節が動く図"></svg>
+      <div class="ctrl">
+        <button id="lv-play">▶ はじめる</button>
+        <button id="lv-restart" class="sub">↺ 最初から</button>
+        <input id="lv-seek" type="range" min="0" max="89.75" step="0.25" value="0" aria-label="年齢">
+        <span id="lv-age">0歳</span>
+      </div>
+    </div>
+
     <h2>これまでと、これから</h2>
     <table>
       <thead><tr><th class="num">歳</th><th>西暦</th><th>月相</th><th>月の形</th></tr></thead>
@@ -159,17 +179,18 @@ const BASE = Date.UTC(NM_BASE_Y, NM_BASE_M - 1, NM_BASE_D);
 const dayNo = (y, m, d) => Math.round((Date.UTC(y, m - 1, d) - BASE) / 86400000);
 const fromDayNo = n => new Date(BASE + n * 86400000);
 
+// ★kw＝動く図に出すキーワード（2026-11-28 ひろみさんOK・説明文から拾ったもの）
 // ── 8つの季節（読みは太陽と月のアスペクトから筆者が立てたもの・出典の解説文は使わない）
 // ★本文は 2026-09-02 公開の記事「30年でひとめぐり。いま、あなたはどのあたりですか」の確定稿とそろえてある（2026-08-31）
 const PHASES = [
-  {lo:0,  hi:3,  name:'ニュームーン期',            moon:'新月（0度）', doing:'気持ちと意志がぴったり重なっていて、迷いなく動ける時期。新しいことを始める人も多い季節です。自分の気持ちに素直に、挑戦を。'},
-  {lo:4,  hi:6,  name:'クレセントムーン期',        moon:'三日月（45度・行き）', doing:'やりたいことに向かって動いていく時期。迷いや焦りも出ますが、自信がそろうのを待たなくても動けます。手応えが返ってくるまでには間がありますが、大切な学びの時期です。'},
-  {lo:7,  hi:10, name:'ファーストクオーター期',    moon:'上弦の月（90度・行き）', doing:'太陽と月がスクエア。葛藤も起きますが、力を使うぶん、動くほど道が広がります。高いところを目指して前に出る時期。挑んだことが、少しずつ形になっていきます。'},
-  {lo:11, hi:14, name:'ギバウスムーン期',          moon:'十三夜月（135度・行き）', doing:'最後の調整に入る時期。まわりを見ながら、状況に合わせていきます。ゴールが見えるぶん焦りも出やすいところですが、急がなくても、着実にやれば届きます。'},
-  {lo:15, hi:18, name:'フルムーン期',              moon:'満月（180度）', doing:'30年でいちばん満ちるところ。積み上げてきたものが、そのまま成果になります。充実するぶん、勢いも自信もつきます。一歩引いて見ると、受け取ってきたものもよく見えます。'},
-  {lo:19, hi:22, name:'ディセミネイティングムーン期',moon:'種まきの月（135度・帰り）', doing:'速さがゆるんで、まわりが見えてくる時期。受け取ってきたものを外へ出していきます。人に伝えることで、自分が何を身につけたのかも見えてきます。'},
-  {lo:23, hi:25, name:'サードクオーター期',        moon:'下弦の月（90度・帰り）', doing:'人のために、自分の責任を引き受ける時期。フルムーン期を経てきたぶん、必要なものとそうでないものの判断もつきます。振り返るなかで落ち込むようなことも出てきますが、それは次へ進むための整理です。'},
-  {lo:26, hi:29, name:'バルサミックムーン期',      moon:'鎮静の月（45度・帰り）', doing:'内側へ向かう時期。手放して、支度をととのえます。自分にとって大切なものは何か。ここで見えたものが、次のめぐりの始まりになります。'}
+  {lo:0,  hi:3,  name:'ニュームーン期', kw:'迷いなく動ける／新しく始める',            moon:'新月（0度）', doing:'気持ちと意志がぴったり重なっていて、迷いなく動ける時期。新しいことを始める人も多い季節です。自分の気持ちに素直に、挑戦を。'},
+  {lo:4,  hi:6,  name:'クレセントムーン期', kw:'やりたいことへ動き出す／大切な学び',        moon:'三日月（45度・行き）', doing:'やりたいことに向かって動いていく時期。迷いや焦りも出ますが、自信がそろうのを待たなくても動けます。手応えが返ってくるまでには間がありますが、大切な学びの時期です。'},
+  {lo:7,  hi:10, name:'ファーストクオーター期', kw:'前に出る／動くほど道が広がる',    moon:'上弦の月（90度・行き）', doing:'太陽と月がスクエア。葛藤も起きますが、力を使うぶん、動くほど道が広がります。高いところを目指して前に出る時期。挑んだことが、少しずつ形になっていきます。'},
+  {lo:11, hi:14, name:'ギバウスムーン期', kw:'最後の調整／着実にやれば届く',          moon:'十三夜月（135度・行き）', doing:'最後の調整に入る時期。まわりを見ながら、状況に合わせていきます。ゴールが見えるぶん焦りも出やすいところですが、急がなくても、着実にやれば届きます。'},
+  {lo:15, hi:18, name:'フルムーン期', kw:'いちばん満ちる／積み上げが成果に',              moon:'満月（180度）', doing:'30年でいちばん満ちるところ。積み上げてきたものが、そのまま成果になります。充実するぶん、勢いも自信もつきます。一歩引いて見ると、受け取ってきたものもよく見えます。'},
+  {lo:19, hi:22, name:'ディセミネイティングムーン期', kw:'受け取ったものを外へ／人に伝える',moon:'種まきの月（135度・帰り）', doing:'速さがゆるんで、まわりが見えてくる時期。受け取ってきたものを外へ出していきます。人に伝えることで、自分が何を身につけたのかも見えてきます。'},
+  {lo:23, hi:25, name:'サードクオーター期', kw:'責任を引き受ける／必要なものを見極める',        moon:'下弦の月（90度・帰り）', doing:'人のために、自分の責任を引き受ける時期。フルムーン期を経てきたぶん、必要なものとそうでないものの判断もつきます。振り返るなかで落ち込むようなことも出てきますが、それは次へ進むための整理です。'},
+  {lo:26, hi:29, name:'バルサミックムーン期', kw:'内側へ／手放して、次の支度',      moon:'鎮静の月（45度・帰り）', doing:'内側へ向かう時期。手放して、支度をととのえます。自分にとって大切なものは何か。ここで見えたものが、次のめぐりの始まりになります。'}
 ];
 const phaseOf = n => PHASES.find(p => n >= p.lo && n <= p.hi);
 
@@ -193,6 +214,58 @@ function ageNow(y, m, d) {
 
 const $ = id => document.getElementById(id);
 const fmt = dt => `${dt.getUTCFullYear()}年${dt.getUTCMonth() + 1}月${dt.getUTCDate()}日`;
+
+
+// ── 動く図（30年のひとめぐり）★2026-11-28
+//   1秒に1年進む／季節が変わるところで2.5秒・「いま」で2秒止まる。生年月日はどこにも送らない（この画面の中だけで計算）
+const LV = (() => {
+  const C={ink:'#4A3F35',sub:'#8a7d70',line:'#d9cfc0',gold:'#C8A96A',lit:'#F3E3B8',dark:'#5b5348',bandB:'#D6DDD2'};
+  const ns='http://www.w3.org/2000/svg';
+  const el=(t,a,x)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e;};
+  let NUM=0, BY=1970, NOW=0, age=0, playing=false, hold=0, nowDone=false, lastT=null, counted=false;
+  const svg=()=>document.getElementById('lv');
+  function moonPath(cx,cy,R,e){ const rx=Math.abs(R*Math.cos(e*Math.PI/180)), top=`${cx} ${cy-R}`, bot=`${cx} ${cy+R}`;
+    if(e<180) return `M${top} A${R} ${R} 0 0 1 ${bot} A${rx} ${R} 0 0 ${e<90?0:1} ${top}Z`;
+    return `M${top} A${R} ${R} 0 0 0 ${bot} A${rx} ${R} 0 0 ${e<270?0:1} ${top}Z`; }
+  function draw(){
+    const s=svg(); s.innerHTML=''; const a=age, ag=Math.floor(a), p=phaseOf((NUM+ag)%30);
+    s.appendChild(el('rect',{x:0,y:0,width:600,height:720,rx:12,fill:'#FAF6EF'})); // ダークモードでも読めるように明るい下地
+    const nowLabel = ag===NOW && (hold>0 || !playing);
+    s.appendChild(el('text',{x:300,y:58,'text-anchor':'middle','font-size':44,fill:C.ink,'font-weight':600},`${ag}歳`));
+    s.appendChild(el('text',{x:300,y:92,'text-anchor':'middle','font-size':20,fill:C.sub},`（${BY+ag}年ごろ）`));
+    const e=((NUM+a)%30)/30*360, cx=300, cy=232, R=112;
+    s.appendChild(el('circle',{cx,cy,r:R+12,fill:'none',stroke:C.line,'stroke-width':2}));
+    s.appendChild(el('circle',{cx,cy,r:R,fill:C.dark}));
+    s.appendChild(el('path',{d:moonPath(cx,cy,R,e),fill:C.lit}));
+    s.appendChild(el('text',{x:300,y:412,'text-anchor':'middle','font-size':34,fill:C.ink,'font-weight':600},p.name));
+    s.appendChild(el('text',{x:300,y:446,'text-anchor':'middle','font-size':20,fill:C.sub},p.moon));
+    p.kw.split('／').forEach((k,i)=>s.appendChild(el('text',{x:300,y:500+i*40,'text-anchor':'middle','font-size':30,fill:C.ink},k)));
+    const x0=30, w=540, y0=630, h=26;
+    for(let k=0;k<90;k++){ const idx=PHASES.indexOf(phaseOf((NUM+k)%30)); s.appendChild(el('rect',{x:x0+w*k/90,y:y0,width:w/90+0.6,height:h,fill:idx%2?C.bandB:C.lit})); }
+    for(const t of [30,60]) s.appendChild(el('line',{x1:x0+w*t/90,y1:y0-6,x2:x0+w*t/90,y2:y0+h+6,stroke:C.ink,'stroke-width':1.5}));
+    for(const t of [0,30,60,89]) s.appendChild(el('text',{x:x0+w*t/90,y:y0+h+28,'text-anchor':'middle','font-size':18,fill:C.sub},`${t}歳`));
+    const nx=x0+w*NOW/90; s.appendChild(el('polygon',{points:`${nx-7},${y0-20} ${nx+7},${y0-20} ${nx},${y0-8}`,fill:C.gold}));
+    if(nowLabel) s.appendChild(el('text',{x:Math.min(560,Math.max(40,nx)),y:y0-28,'text-anchor':'middle','font-size':22,fill:C.gold,'font-weight':600},'いま、ここ'));
+    s.appendChild(el('circle',{cx:x0+w*Math.min(a,89.99)/90,cy:y0+h/2,r:11,fill:C.ink}));
+    document.getElementById('lv-seek').value=a; document.getElementById('lv-age').textContent=ag+'歳';
+  }
+  function btn(){ document.getElementById('lv-play').textContent = playing ? '⏸ とめる' : (age>=89.75 ? '▶ もう一度' : (age>0 ? '▶ つづける' : '▶ はじめる')); }
+  function setPlay(p){ playing=p; lastT=null; btn(); if(p){ if(!counted){counted=true; try{window.__count&&window.__count('anim');}catch(e){}} requestAnimationFrame(tick);} }
+  function tick(t){ if(!playing) return; if(lastT===null) lastT=t; const dt=(t-lastT)/1000; lastT=t;
+    if(hold>0){ hold-=dt; draw(); requestAnimationFrame(tick); return; }
+    const next=Math.min(89.75, age+dt*1);
+    if(!nowDone && age<NOW && next>=NOW){ age=NOW; hold=2; nowDone=true; }
+    else if(phaseOf((NUM+Math.floor(next))%30)!==phaseOf((NUM+Math.floor(age))%30)){ age=Math.floor(next); hold=2.5; }
+    else age=next;
+    draw(); if(age>=89.75){ setPlay(false); return; } requestAnimationFrame(tick); }
+  function init(){
+    document.getElementById('lv-play').addEventListener('click',()=>{ if(!playing&&age>=89.75){age=0;nowDone=false;} setPlay(!playing); });
+    document.getElementById('lv-restart').addEventListener('click',()=>{ age=0; hold=0; nowDone=false; draw(); setPlay(true); });
+    document.getElementById('lv-seek').addEventListener('input',e=>{ age=+e.target.value; hold=0; nowDone=age>=NOW; draw(); if(playing) setPlay(false); });
+  }
+  let inited=false;
+  return { set(num,y,a){ if(!inited){init();inited=true;} NUM=num; BY=y; NOW=Math.max(0,Math.min(89,a)); age=0; hold=0; nowDone=false; playing=false; btn(); draw(); } };
+})();
 
 $('go').addEventListener('click', () => {
   $('err').textContent = '';
@@ -257,6 +330,7 @@ $('go').addEventListener('click', () => {
     a = e + 1;
   }
 
+  LV.set(r.num, y, age);
   $('out').classList.remove('hidden');
   try{if(window.__count)window.__count('calc');}catch(e){}
   $('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
